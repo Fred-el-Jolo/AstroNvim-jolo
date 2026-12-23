@@ -1,5 +1,3 @@
-if true then return {} end -- WARN: REMOVE THIS LINE TO ACTIVATE THIS FILE
-
 -- AstroCore provides a central place to modify mappings, vim options, autocommands, and more!
 -- Configuration documentation can be found with `:h astrocore`
 -- NOTE: We highly recommend setting up the Lua Language Server (`:LspInstall lua_ls`)
@@ -62,6 +60,17 @@ return {
         -- navigate buffer tabs
         ["]b"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
         ["[b"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
+        [")b"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
+        ["(b"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
+
+        -- diff current file against another branch/commit
+        ["<Leader>gD"] = {
+          function()
+            local ref = vim.fn.input "Diff against branch/ref: "
+            if ref ~= "" then require("gitsigns").diffthis(ref) end
+          end,
+          desc = "Git diff against ref",
+        },
 
         -- mappings seen under group name "Buffer"
         ["<Leader>bd"] = {
@@ -76,6 +85,15 @@ return {
         -- tables with just a `desc` key will be registered with which-key if it's installed
         -- this is useful for naming menus
         -- ["<Leader>b"] = { desc = "Buffers" },
+
+        ["<Leader>fl"] = {
+          function()
+            local input = vim.fn.input "Log comment: "
+            -- a leading space means "no comment, args only": ":Fredlog" trims it, so pass an empty first field
+            vim.cmd("Fredlog " .. (input:match "^%s" and "," or "") .. input)
+          end,
+          desc = "Insert Fredlog debug line",
+        },
 
         -- setting a mapping to false will disable it
         -- ["<C-S>"] = false,
